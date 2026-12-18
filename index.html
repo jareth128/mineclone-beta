@@ -1,0 +1,2185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17201d">
+    <title>Mineclone — Survival Sandbox</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        background: #101512;
+        color: #edf2e8;
+        font-synthesis: none;
+        --panel: #202a24;
+        --panel-light: #2b382f;
+        --line: #405044;
+        --muted: #a4b09f;
+        --accent: #c4dd91;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% -20%, #314437 0, transparent 52%),
+          #101512;
+      }
+
+      button {
+        color: inherit;
+        font: inherit;
+      }
+
+      .topbar {
+        display: flex;
+        min-height: 76px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        border-bottom: 1px solid #354339;
+        padding: 14px clamp(18px, 5vw, 72px);
+        background: #141b17d9;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border: 2px solid #788c63;
+        background: #435b3f;
+        box-shadow: inset 0 0 0 4px #344732;
+        color: #e2edbe;
+        font-size: 21px;
+      }
+
+      .brand h1,
+      .brand p {
+        margin: 0;
+      }
+
+      .brand h1 {
+        font-size: 18px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .brand p {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .demo-label {
+        border: 1px solid #596b51;
+        border-radius: 999px;
+        padding: 7px 12px;
+        color: var(--accent);
+        font-size: 12px;
+      }
+
+      main {
+        width: min(1180px, calc(100% - 32px));
+        margin: 38px auto;
+      }
+
+      .intro {
+        margin-bottom: 20px;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .intro h2 {
+        margin: 0;
+        font-size: clamp(24px, 4vw, 34px);
+      }
+
+      .intro p:last-child {
+        max-width: 660px;
+        margin: 8px 0 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        align-items: start;
+        gap: 18px;
+      }
+
+      .craft-panel,
+      .inventory-panel {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: linear-gradient(150deg, #253129, var(--panel) 46%);
+        box-shadow: 0 16px 42px #0005;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 12px 0;
+      }
+
+      .tab {
+        position: relative;
+        flex: 0 0 auto;
+        border: 0;
+        border-radius: 8px 8px 0 0;
+        padding: 12px 14px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .tab:hover {
+        background: #ffffff0a;
+        color: #fff;
+      }
+
+      .tab[aria-selected="true"] {
+        background: var(--panel-light);
+        color: var(--accent);
+      }
+
+      .tab[aria-selected="true"]::after {
+        position: absolute;
+        right: 12px;
+        bottom: -1px;
+        left: 12px;
+        height: 2px;
+        background: var(--accent);
+        content: "";
+      }
+
+      .recipe-area {
+        min-height: 350px;
+        padding: 18px;
+      }
+
+      .recipe-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 12px;
+      }
+
+      .recipe-card {
+        display: flex;
+        min-height: 174px;
+        flex-direction: column;
+        border: 1px solid #3c4a40;
+        border-radius: 10px;
+        padding: 13px;
+        background: #19221c;
+      }
+
+      .recipe-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .recipe-icon {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 auto;
+        place-items: center;
+        overflow: hidden;
+        border: 1px solid #46554a;
+        border-radius: 8px;
+        background: #2a362d;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .recipe-icon img {
+        width: 32px;
+        height: 32px;
+        image-rendering: pixelated;
+        object-fit: contain;
+      }
+
+      .recipe-heading h3 {
+        margin: 0;
+        font-size: 15px;
+      }
+
+      .recipe-heading p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .recipe-cost {
+        flex: 1;
+        margin: 13px 0;
+        color: #c6d0c2;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .craft-button {
+        width: 100%;
+        border: 1px solid #728c5d;
+        border-radius: 7px;
+        padding: 9px 12px;
+        background: #506744;
+        color: #f3f6e8;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .craft-button:hover:not(:disabled) {
+        background: #617d50;
+      }
+
+      .craft-button:disabled {
+        border-color: #3e4a40;
+        background: #2a332c;
+        color: #778177;
+        cursor: not-allowed;
+      }
+
+      .empty-state {
+        grid-column: 1 / -1;
+        padding: 54px 16px;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .inventory-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        padding: 17px;
+      }
+
+      .inventory-head h2 {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .inventory-head span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .inventory-list {
+        display: grid;
+        gap: 2px;
+        max-height: 480px;
+        overflow-y: auto;
+        padding: 10px;
+      }
+
+      .inventory-item {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 8px;
+        border-radius: 6px;
+        padding: 9px 8px;
+        color: #dce5d8;
+        font-size: 13px;
+      }
+
+      .inventory-item:nth-child(odd) {
+        background: #ffffff07;
+      }
+
+      .inventory-count {
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .inventory-icon {
+        width: 22px;
+        height: 22px;
+        image-rendering: pixelated;
+        object-fit: contain;
+      }
+
+      .inventory-action {
+        border: 1px solid #536154;
+        border-radius: 5px;
+        padding: 4px 6px;
+        background: #2a362d;
+        color: #e7eedc;
+        cursor: pointer;
+        font-size: 10px;
+      }
+
+      .inventory-action:hover {
+        border-color: var(--accent);
+      }
+
+      .inventory-empty {
+        padding: 12px 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .inventory-foot {
+        border-top: 1px solid var(--line);
+        padding: 13px 15px 15px;
+      }
+
+      .inventory-foot p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .reset-button {
+        width: 100%;
+        border: 1px solid #536154;
+        border-radius: 7px;
+        padding: 8px;
+        background: transparent;
+        color: #dce5d8;
+        cursor: pointer;
+      }
+
+      .reset-button:hover {
+        background: #ffffff0a;
+      }
+
+      .status {
+        min-height: 22px;
+        margin: 12px 2px 0;
+        color: var(--accent);
+        font-size: 13px;
+      }
+
+      .status[data-error="true"] {
+        color: #ffb3a5;
+      }
+
+      .game-frame {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: linear-gradient(150deg, #253129, var(--panel) 46%);
+        box-shadow: 0 16px 42px #0005;
+      }
+
+      .game-toolbar,
+      .world-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--line);
+        padding: 14px 18px;
+      }
+
+      .game-toolbar strong,
+      .world-heading strong {
+        font-size: 14px;
+      }
+
+      .game-toolbar span,
+      .world-heading span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .survival-status {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .survival-stat {
+        display: grid;
+        gap: 4px;
+      }
+
+      .survival-stat > span:first-child {
+        color: #dce5d8;
+        font-size: 11px;
+      }
+
+      .stat-icons {
+        display: flex;
+        gap: 2px;
+      }
+
+      .stat-icons img {
+        width: 15px;
+        height: 15px;
+        image-rendering: pixelated;
+      }
+
+      .game-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 18px;
+        padding: 18px;
+      }
+
+      .world-panel {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #3c4a40;
+        border-radius: 9px;
+        background: #19221c;
+      }
+
+      .world-heading {
+        border-bottom-color: #3c4a40;
+      }
+
+      .world-grid {
+        display: grid;
+        width: min(100%, 620px);
+        grid-template-columns: repeat(13, minmax(0, 1fr));
+        gap: 2px;
+        margin: 0 auto;
+        padding: 10px;
+        user-select: none;
+      }
+
+      .world-cell {
+        position: relative;
+        display: grid;
+        aspect-ratio: 1;
+        min-width: 0;
+        place-items: center;
+        overflow: hidden;
+        border: 1px solid #0002;
+        border-radius: 4px;
+        padding: 0;
+        background: #577648;
+        cursor: crosshair;
+      }
+
+      .world-cell[data-ground="grass"] {
+        background-image: url("./assets/textures/blocks/grass_block.png");
+        background-size: cover;
+      }
+
+      .world-cell[data-ground="dirt"] {
+        background-image: url("./assets/textures/blocks/dirt.png");
+        background-size: cover;
+      }
+
+      .world-cell[data-ground="sand"] {
+        background-image: url("./assets/textures/blocks/sand.png");
+        background-size: cover;
+      }
+
+      .world-cell[data-ground="stone"] {
+        background-image: url("./assets/textures/blocks/stone.png");
+        background-size: cover;
+      }
+
+      .world-cell[data-ground="air"] {
+        background: #111915;
+      }
+
+      .world-cell:hover {
+        z-index: 1;
+        outline: 2px solid #eff6c5;
+        outline-offset: -2px;
+      }
+
+      .world-block {
+        width: 82%;
+        height: 82%;
+        image-rendering: pixelated;
+        object-fit: cover;
+        filter: drop-shadow(0 2px 2px #0008);
+        pointer-events: none;
+      }
+
+      .world-item {
+        position: absolute;
+        z-index: 1;
+        right: 3px;
+        bottom: 3px;
+        width: 38%;
+        height: 38%;
+        image-rendering: pixelated;
+        object-fit: contain;
+        filter: drop-shadow(0 1px 2px #000);
+        pointer-events: none;
+      }
+
+      .world-token {
+        position: absolute;
+        z-index: 2;
+        display: grid;
+        width: 68%;
+        height: 68%;
+        place-items: center;
+        border: 2px solid #e5e9d8;
+        border-radius: 6px;
+        box-shadow: 0 2px 5px #0008;
+        color: white;
+        font-size: clamp(10px, 2vw, 18px);
+        font-weight: 900;
+        pointer-events: none;
+        text-shadow: 0 1px 3px #000;
+      }
+
+      .world-token.player {
+        border-color: #e5d09c;
+        background-color: #406cab;
+        background-image: url("./assets/textures/player/player_skin.png");
+        background-position: -32px -32px;
+        background-size: 256px 256px;
+        color: transparent;
+      }
+
+      .world-token img {
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+        object-fit: cover;
+      }
+
+      .world-token.zombie {
+        background: #547a45;
+      }
+
+      .world-token.skeleton {
+        background: #d3cfb7;
+        color: #463e32;
+        text-shadow: none;
+      }
+
+      .world-token.spider {
+        border-radius: 50%;
+        background: #713e38;
+      }
+
+      .world-help {
+        margin: 0;
+        border-top: 1px solid #3c4a40;
+        padding: 11px 14px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .game-side {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+      }
+
+      .side-card {
+        border: 1px solid #3c4a40;
+        border-radius: 9px;
+        padding: 14px;
+        background: #19221c;
+      }
+
+      .side-card h3 {
+        margin: 0 0 10px;
+        font-size: 14px;
+      }
+
+      .key-guide {
+        display: grid;
+        gap: 9px;
+        color: #c6d0c2;
+        font-size: 12px;
+      }
+
+      .key-guide div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      kbd {
+        min-width: 25px;
+        border: 1px solid #566653;
+        border-bottom-width: 2px;
+        border-radius: 5px;
+        padding: 3px 6px;
+        background: #2a362d;
+        color: var(--accent);
+        font-family: inherit;
+        font-size: 11px;
+        text-align: center;
+      }
+
+      .hotbar {
+        display: grid;
+        gap: 6px;
+      }
+
+      .hotbar-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border: 1px solid #46554a;
+        border-radius: 6px;
+        padding: 7px 8px;
+        background: #222d25;
+        color: #dce5d8;
+        cursor: pointer;
+        font-size: 11px;
+        text-align: left;
+      }
+
+      .hotbar-item[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: #3b4e35;
+        color: #f4f8e9;
+      }
+
+      .hotbar-count {
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .game-overlay[hidden] {
+        display: none;
+      }
+
+      .game-overlay {
+        position: fixed;
+        z-index: 10;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        overflow-y: auto;
+        padding: 20px;
+        background: #080b09c9;
+      }
+
+      .overlay-dialog {
+        width: min(100%, 1020px);
+        max-height: min(90vh, 820px);
+        overflow: auto;
+        border: 1px solid #66745f;
+        border-radius: 12px;
+        background: #17201a;
+        box-shadow: 0 25px 80px #000b;
+      }
+
+      .overlay-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        padding: 13px 18px;
+      }
+
+      .overlay-heading h2 {
+        margin: 0;
+        font-size: 16px;
+      }
+
+      .close-panel {
+        border: 1px solid #536154;
+        border-radius: 6px;
+        padding: 6px 10px;
+        background: #263229;
+        cursor: pointer;
+      }
+
+      .layout.mode-crafting {
+        grid-template-columns: 1fr;
+      }
+
+      .layout.mode-crafting .inventory-panel,
+      .layout.mode-inventory .craft-panel {
+        display: none;
+      }
+
+      .layout.mode-inventory {
+        grid-template-columns: 1fr;
+      }
+
+      .layout.mode-inventory .inventory-list {
+        max-height: min(55vh, 500px);
+      }
+
+      @media (max-width: 800px) {
+        .game-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .game-side {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 480px) {
+        main {
+          width: min(100% - 20px, 1180px);
+          margin: 24px auto;
+        }
+
+        .topbar {
+          padding-inline: 14px;
+        }
+
+        .demo-label {
+          max-width: 105px;
+          text-align: center;
+        }
+
+        .recipe-area {
+          padding: 12px;
+        }
+
+        .recipe-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .game-layout {
+          gap: 10px;
+          padding: 10px;
+        }
+
+        .game-side {
+          grid-template-columns: 1fr;
+        }
+
+        .world-grid {
+          padding: 6px;
+          gap: 1px;
+        }
+
+        .world-heading {
+          padding: 11px;
+        }
+
+        .game-overlay {
+          padding: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">M</div>
+        <div>
+          <h1>Mineclone</h1>
+          <p>Survival crafting</p>
+        </div>
+      </div>
+      <span class="demo-label">Survival sandbox</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Explore · gather · build</p>
+        <h2 id="page-title">A little world to make your own</h2>
+        <p>Move around with WASD, gather blocks, fight creatures, and use your materials to craft gear.</p>
+      </section>
+
+      <section class="game-frame" aria-label="Game world">
+        <div class="game-toolbar">
+          <strong>Greenfield · <span id="world-size">256 × 256</span></strong>
+          <div class="survival-status">
+            <div class="survival-stat">
+              <span>Health <b id="health-value">20</b></span>
+              <span class="stat-icons" id="health-icons" aria-label="Health"></span>
+            </div>
+            <div class="survival-stat">
+              <span>Hunger <b id="hunger-value">20</b></span>
+              <span class="stat-icons" id="hunger-icons" aria-label="Hunger"></span>
+            </div>
+          </div>
+          <span id="equipped-item">Rock</span>
+          <span id="player-position">128, 128</span>
+        </div>
+        <div class="game-layout">
+          <section class="world-panel" aria-label="World">
+            <div class="world-heading">
+              <strong>Overworld</strong>
+              <span id="world-clock">Day 1</span>
+            </div>
+            <div class="world-grid" id="world-grid" aria-label="World map"></div>
+            <p class="world-help">Click a creature once to attack. Double-click a block to gather it, or double-click empty ground to place your selected block.</p>
+          </section>
+
+          <aside class="game-side">
+            <section class="side-card">
+              <h3>Controls</h3>
+              <div class="key-guide">
+                <div><span>Move</span><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span></div>
+                <div><span>Crafting</span><kbd>E</kbd></div>
+                <div><span>Inventory</span><kbd>I</kbd></div>
+                <div><span>Attack</span><span>Click creature</span></div>
+                <div><span>Place / break</span><span>Double-click</span></div>
+              </div>
+            </section>
+            <section class="side-card">
+              <h3>Selected block</h3>
+              <div class="hotbar" id="hotbar"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <div class="game-overlay" id="game-overlay" hidden>
+        <section class="overlay-dialog" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+          <div class="overlay-heading">
+            <h2 id="overlay-title">Crafting</h2>
+            <button class="close-panel" id="close-panel" type="button">Close <kbd>Esc</kbd></button>
+          </div>
+          <div class="layout" id="game-panels">
+            <section class="craft-panel" aria-label="Crafting recipes">
+              <div class="tabs" id="crafting-tabs" role="tablist" aria-label="Recipe categories"></div>
+              <div class="recipe-area">
+                <div class="recipe-grid" id="recipe-grid"></div>
+              </div>
+            </section>
+
+            <aside class="inventory-panel" aria-labelledby="inventory-title">
+              <div class="inventory-head">
+                <h2 id="inventory-title">Inventory</h2>
+                <span id="item-total"></span>
+              </div>
+              <div class="inventory-list" id="inventory-list" aria-live="polite"></div>
+              <div class="inventory-foot">
+                <p>Eat food to restore hunger. Equip tools or weapons here before using them.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+
+      <p class="status" id="crafting-status" role="status" aria-live="polite"></p>
+    </main>
+
+    <script>
+      const CRAFTING_TABS = [
+        { id: 'combat', label: 'Combat' },
+        { id: 'tools', label: 'Tools' },
+        { id: 'blocks', label: 'Blocks' },
+        { id: 'smelting', label: 'Smelting' },
+        { id: 'miscellaneous', label: 'Miscellaneous' },
+      ];
+      const CRAFTING_RECIPES = [];
+
+      function addRecipe(id, category, ingredients, output, fuel = null) {
+        const recipe = { id, category, ingredients, output };
+        if (fuel) {
+          recipe.fuel = fuel;
+        }
+        CRAFTING_RECIPES.push(recipe);
+      }
+
+      for (const [tier, material] of [
+        ['wooden', 'wooden_planks'],
+        ['stone', 'stone'],
+        ['copper', 'copper_ingot'],
+        ['iron', 'iron_ingot'],
+        ['ruby', 'ruby'],
+        ['diamond', 'diamond'],
+      ]) {
+        const toolMaterial = tier === 'wooden' ? 'wooden_planks' : material;
+        const toolRecipes = [
+          ['sword', 2, 0],
+          ['axe', 3, 1],
+          ['pickaxe', 3, 1],
+          ['shovel', 1, 1],
+        ];
+        for (const [tool, materialCount, handleCount] of toolRecipes) {
+          addRecipe(
+            `${tier}_${tool}`,
+            tool === 'sword' || tool === 'axe' ? 'combat' : 'tools',
+            {
+              [toolMaterial]: materialCount,
+              ...(tier === 'wooden'
+                ? {}
+                : { wooden_planks: handleCount + 1 }),
+            },
+            { id: `${tier}_${tool}`, count: 1 },
+          );
+        }
+      }
+
+      for (const [tier, material] of [
+        ['wooden', 'wooden_planks'],
+        ['stone', 'stone'],
+        ['copper', 'copper_ingot'],
+      ]) {
+        const frame = tier === 'wooden' ? {} : { wooden_planks: 1 };
+        const ignition = { stone_rock: 1 };
+        addRecipe(
+          `${tier}_flintlock`,
+          'combat',
+          { ...frame, [material]: 2, ...ignition },
+          { id: `${tier}_flintlock`, count: 1 },
+        );
+        addRecipe(
+          `${tier}_musket`,
+          'combat',
+          { ...frame, [material]: 3, ...ignition },
+          { id: `${tier}_musket`, count: 1 },
+        );
+      }
+
+      for (const [id, category, ingredients, output] of [
+        ['wooden_bow', 'combat', { wooden_planks: 3, oak_leaves: 3 }, { id: 'wooden_bow', count: 1 }],
+        ['wooden_crossbow', 'combat', { wooden_planks: 3, oak_leaves: 2, iron_ingot: 1 }, { id: 'wooden_crossbow', count: 1 }],
+        ['wooden_arrow', 'combat', { wooden_planks: 1, stone_rock: 1 }, { id: 'wooden_arrow', count: 4 }],
+        ['shield', 'combat', { wooden_planks: 6, iron_ingot: 1 }, { id: 'shield', count: 1 }],
+        ['ruby_katana', 'combat', { ruby: 3, wooden_planks: 1 }, { id: 'ruby_katana', count: 1 }],
+        ['wooden_planks', 'blocks', { oak_log: 1 }, { id: 'wooden_planks', count: 4 }],
+        ['stone_bricks', 'blocks', { stone: 4 }, { id: 'stone_bricks', count: 4 }],
+        ['sandstone', 'blocks', { sand: 4 }, { id: 'sandstone', count: 4 }],
+        ['smooth_iron_block', 'blocks', { iron_ingot: 9 }, { id: 'smooth_iron_block', count: 1 }],
+        ['wooden_door', 'blocks', { wooden_planks: 6 }, { id: 'wooden_door', count: 1 }],
+        ['iron_door', 'blocks', { iron_ingot: 6 }, { id: 'iron_door', count: 1 }],
+        ['sliced_apple', 'miscellaneous', { apple: 1 }, { id: 'sliced_apple', count: 2 }],
+      ]) {
+        addRecipe(id, category, ingredients, output);
+      }
+
+      for (const [source, product] of [
+        ['coal_ore', 'coal'],
+        ['copper_ore', 'copper_ingot'],
+        ['iron_ore', 'iron_ingot'],
+        ['ruby_ore', 'ruby'],
+        ['diamond_ore', 'diamond'],
+        ['raw_beef', 'cooked_beef'],
+        ['raw_duck', 'cooked_duck'],
+        ['raw_porkchop', 'cooked_porkchop'],
+      ]) {
+        addRecipe(
+          `smelt_${source}`,
+          'smelting',
+          { [source]: 1 },
+          { id: product, count: 1 },
+          [{ coal: 1 }, { wooden_planks: 2 }],
+        );
+      }
+
+      function getRecipes(category) {
+        return CRAFTING_RECIPES.filter((recipe) => recipe.category === category);
+      }
+
+      const WORLD_SIZE = 256;
+      const VIEW_WIDTH = 13;
+      const VIEW_HEIGHT = 9;
+      const WORLD_SEED = 20261217;
+      const worldBlocks = new Map();
+      const groundItems = new Map();
+      const terrain = new Array(WORLD_SIZE * WORLD_SIZE);
+      const surfaceHeights = new Uint8Array(WORLD_SIZE * WORLD_SIZE);
+      const mobs = [];
+      const player = { x: 128, z: 128, health: 20, hunger: 20 };
+      let inventory = { rock: 1, apple: 3 };
+      const durability = { rock: 65 };
+      let equippedItem = 'rock';
+      let survivalSeconds = 0;
+      let worldRandomState = WORLD_SEED >>> 0;
+      let selectedBlock = 'oak_log';
+
+      const BLOCK_TEXTURES = Object.freeze({
+        grass: 'grass_block',
+        dirt: 'dirt',
+        stone: 'stone',
+        sand: 'sand',
+        sandstone: 'sandstone',
+        coal_ore: 'coal_ore',
+        iron_ore: 'iron_ore',
+        diamond_ore: 'diamond_ore',
+        copper_ore: 'copper_ore',
+        ruby_ore: 'ruby_ore',
+        oak_log: 'oak_log',
+        oak_leaves: 'leaves',
+        wooden_planks: 'wooden_planks',
+        stone_bricks: 'stone_bricks',
+        smooth_iron_block: 'smooth_iron_block',
+        wooden_door: 'wooden_door',
+        iron_door: 'iron_door',
+      });
+
+      const TOOL_DURABILITY = Object.freeze({
+        wooden: 150,
+        stone: 225,
+        copper: 250,
+        iron: 450,
+        ruby: 750,
+        diamond: 950,
+      });
+      const MAX_DURABILITY = {};
+      for (const [tier, uses] of Object.entries(TOOL_DURABILITY)) {
+        for (const type of ['sword', 'axe', 'pickaxe', 'shovel']) {
+          MAX_DURABILITY[`${tier}_${type}`] = uses;
+        }
+      }
+      Object.assign(MAX_DURABILITY, {
+        wooden_bow: 234,
+        wooden_crossbow: 158,
+        shield: 85,
+        rock: 65,
+        ruby_katana: 1250,
+        ruby_shield: 750,
+      });
+
+      const MOB_CONFIG = Object.freeze({
+        cow: { passive: true, speed: 3, damage: 0 },
+        duck: { passive: true, speed: 3.8, damage: 0 },
+        pig: { passive: true, speed: 3.5, damage: 0 },
+        zombie: { speed: 2.4, sight: 12, range: 1.4, cooldown: 1, damage: 3.5 },
+        skeleton: { speed: 2.2, sight: 16, range: 8, cooldown: 1.5, damage: 2.5 },
+        spider: { speed: 3.2, sight: 12, range: 1.6, cooldown: 1, damage: 1.5 },
+      });
+      const FOOD_HUNGER = Object.freeze({
+        apple: 4,
+        sliced_apple: 3,
+        raw_beef: 2,
+        raw_duck: 2,
+        raw_porkchop: 2,
+        cooked_beef: 8,
+        cooked_duck: 6,
+        cooked_porkchop: 8,
+      });
+
+      function worldIndex(x, z) {
+        return z * WORLD_SIZE + x;
+      }
+
+      function worldKey(x, z) {
+        return `${x},${z}`;
+      }
+
+      function hash2(seed, x, z) {
+        let value = Math.imul(x, 0x1f123bb5) ^ Math.imul(z, 0x5f356495) ^ seed;
+        value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
+        value = Math.imul(value ^ (value >>> 16), 0x45d9f3b);
+        return ((value ^ (value >>> 16)) >>> 0) / 4294967296;
+      }
+
+      function smooth(value) {
+        return value * value * (3 - 2 * value);
+      }
+
+      function valueNoise(seed, x, z, scale) {
+        const gridX = Math.floor(x / scale);
+        const gridZ = Math.floor(z / scale);
+        const offsetX = smooth((x - gridX * scale) / scale);
+        const offsetZ = smooth((z - gridZ * scale) / scale);
+        const topLeft = hash2(seed, gridX, gridZ);
+        const topRight = hash2(seed, gridX + 1, gridZ);
+        const bottomLeft = hash2(seed, gridX, gridZ + 1);
+        const bottomRight = hash2(seed, gridX + 1, gridZ + 1);
+        const top = topLeft + (topRight - topLeft) * offsetX;
+        const bottom = bottomLeft + (bottomRight - bottomLeft) * offsetX;
+        return top + (bottom - top) * offsetZ;
+      }
+
+      function randomWorld() {
+        worldRandomState = (worldRandomState + 0x6d2b79f5) >>> 0;
+        let value = worldRandomState;
+        value = Math.imul(value ^ (value >>> 15), value | 1);
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+      }
+
+      function generateWorld() {
+        for (let z = 0; z < WORLD_SIZE; z += 1) {
+          for (let x = 0; x < WORLD_SIZE; x += 1) {
+            const index = worldIndex(x, z);
+            const broad = valueNoise(WORLD_SEED, x, z, 64) - 0.5;
+            const detail = valueNoise(WORLD_SEED ^ 0x9e3779b9, x, z, 20) - 0.5;
+            const height = 31 + Math.round(broad * 8 + detail * 4);
+            surfaceHeights[index] = height;
+            const dry = hash2(WORLD_SEED ^ 0x4f1bbcdc, x, z);
+            const rocky = height > 34 && hash2(WORLD_SEED ^ 0x6d2b79f5, x, z) > 0.994;
+            terrain[index] = dry < 0.045 ? 'sand' : rocky ? 'stone' : height < 29 ? 'dirt' : 'grass';
+          }
+        }
+
+        for (let z = 8; z < WORLD_SIZE - 8; z += 13) {
+          for (let x = 8; x < WORLD_SIZE - 8; x += 13) {
+            if (hash2(WORLD_SEED ^ 0x7f4a7c15, x, z) > 0.72) {
+              const treeX = Math.max(2, Math.min(WORLD_SIZE - 3, x + Math.floor(hash2(WORLD_SEED, x, z) * 7) - 3));
+              const treeZ = Math.max(2, Math.min(WORLD_SIZE - 3, z + Math.floor(hash2(WORLD_SEED ^ 0xa341316c, z, x) * 7) - 3));
+              worldBlocks.set(worldKey(treeX, treeZ), 'oak_log');
+              for (let dz = -1; dz <= 1; dz += 1) {
+                for (let dx = -1; dx <= 1; dx += 1) {
+                  if (
+                    (dx !== 0 || dz !== 0) &&
+                    hash2(WORLD_SEED ^ 0x94d049bb, treeX + dx, treeZ + dz) > 0.18
+                  ) {
+                    worldBlocks.set(worldKey(treeX + dx, treeZ + dz), 'oak_leaves');
+                  }
+                }
+              }
+              if (hash2(WORLD_SEED ^ 0x68bc21eb, treeX, treeZ) > 0.35) {
+                groundItems.set(worldKey(treeX + 1, treeZ), 'rock');
+              }
+            }
+          }
+        }
+
+        for (const [ore, veins, length] of [
+          ['coal_ore', 110, 4],
+          ['copper_ore', 80, 3],
+          ['iron_ore', 55, 3],
+          ['ruby_ore', 24, 2],
+          ['diamond_ore', 18, 2],
+        ]) {
+          for (let vein = 0; vein < veins; vein += 1) {
+            const centerX = 3 + Math.floor(randomWorld() * (WORLD_SIZE - 6));
+            const centerZ = 3 + Math.floor(randomWorld() * (WORLD_SIZE - 6));
+            for (let piece = 0; piece < length; piece += 1) {
+              const x = centerX + Math.floor(randomWorld() * 3) - 1;
+              const z = centerZ + Math.floor(randomWorld() * 3) - 1;
+              if (terrain[worldIndex(x, z)] !== 'sand' && !worldBlocks.has(worldKey(x, z))) {
+                worldBlocks.set(worldKey(x, z), ore);
+              }
+            }
+          }
+        }
+
+        for (let i = 0; i < 16; i += 1) {
+          const x = 5 + Math.floor(randomWorld() * (WORLD_SIZE - 10));
+          const z = 5 + Math.floor(randomWorld() * (WORLD_SIZE - 10));
+          const type = ['cow', 'pig', 'duck'][i % 3];
+          addMob(type, x, z);
+        }
+        for (let i = 0; i < 18; i += 1) {
+          const x = 5 + Math.floor(randomWorld() * (WORLD_SIZE - 10));
+          const z = 5 + Math.floor(randomWorld() * (WORLD_SIZE - 10));
+          const type = ['zombie', 'skeleton', 'spider'][i % 3];
+          addMob(type, x, z);
+        }
+
+        terrain[worldIndex(player.x, player.z)] = 'grass';
+        for (let i = mobs.length - 1; i >= 0; i -= 1) {
+          if (Math.hypot(mobs[i].x - player.x, mobs[i].z - player.z) < 8) {
+            mobs.splice(i, 1);
+          }
+        }
+        for (let z = player.z - 2; z <= player.z + 2; z += 1) {
+          for (let x = player.x - 2; x <= player.x + 2; x += 1) {
+            if (x !== player.x || z !== player.z) {
+              worldBlocks.delete(worldKey(x, z));
+            }
+          }
+        }
+        worldBlocks.set(worldKey(132, 128), 'oak_log');
+        worldBlocks.set(worldKey(126, 132), 'stone');
+        worldBlocks.set(worldKey(134, 129), 'coal_ore');
+        worldBlocks.set(worldKey(122, 126), 'copper_ore');
+        worldBlocks.set(worldKey(135, 132), 'iron_ore');
+        groundItems.set(worldKey(129, 130), 'rock');
+        groundItems.set(worldKey(129, 127), 'apple');
+        addMob('cow', 132, 130);
+        addMob('duck', 125, 131);
+        addMob('zombie', 140, 128);
+      }
+
+      function addMob(type, x, z) {
+        if (
+          x < 1 ||
+          z < 1 ||
+          x >= WORLD_SIZE - 1 ||
+          z >= WORLD_SIZE - 1 ||
+          worldBlocks.has(worldKey(x, z)) ||
+          mobs.some((mob) => mob.x === x && mob.z === z)
+        ) {
+          return;
+        }
+        mobs.push({
+          id: type,
+          name: type.charAt(0).toUpperCase() + type.slice(1),
+          x,
+          z,
+          health: 3,
+          mode: 'idle',
+          fleeRemaining: 0,
+          fleeFrom: null,
+          attackCooldown: 0,
+          moveTimer: 0,
+        });
+      }
+
+      const PLACEABLE_BLOCKS = new Set([
+        'dirt',
+        'oak_log',
+        'oak_leaves',
+        'wooden_planks',
+        'stone',
+        'coal_ore',
+        'copper_ore',
+        'iron_ore',
+        'ruby_ore',
+        'diamond_ore',
+        'sand',
+        'sandstone',
+        'stone_bricks',
+        'smooth_iron_block',
+        'wooden_door',
+        'iron_door',
+      ]);
+      const tabsElement = document.querySelector('#crafting-tabs');
+      const recipeGrid = document.querySelector('#recipe-grid');
+      const inventoryList = document.querySelector('#inventory-list');
+      const itemTotal = document.querySelector('#item-total');
+      const statusElement = document.querySelector('#crafting-status');
+      const worldGrid = document.querySelector('#world-grid');
+      const hotbar = document.querySelector('#hotbar');
+      const gameOverlay = document.querySelector('#game-overlay');
+      const gamePanels = document.querySelector('#game-panels');
+      const overlayTitle = document.querySelector('#overlay-title');
+      const playerPosition = document.querySelector('#player-position');
+      const healthIcons = document.querySelector('#health-icons');
+      const hungerIcons = document.querySelector('#hunger-icons');
+      const healthValue = document.querySelector('#health-value');
+      const hungerValue = document.querySelector('#hunger-value');
+      const worldClock = document.querySelector('#world-clock');
+      const equippedItemLabel = document.querySelector('#equipped-item');
+      let activeCategory = CRAFTING_TABS[0].id;
+      let pendingWorldClick = null;
+      let tickTime = performance.now();
+      let hungerProgress = 0;
+      let recoveryProgress = 0;
+      let mobProgress = 0;
+      let hudProgress = 0;
+
+      generateWorld();
+
+      function readableName(itemId) {
+        return itemId
+          .split('_')
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(' ');
+      }
+
+      function itemTexture(itemId) {
+        return itemId === 'rock' ? 'stone_rock' : itemId;
+      }
+
+      function itemImageSource(itemId) {
+        const blockTexture = BLOCK_TEXTURES[itemId];
+        const directory = blockTexture ? 'blocks' : 'items';
+        const filename = blockTexture ?? itemTexture(itemId);
+        return `./assets/textures/${directory}/${filename}.png`;
+      }
+
+      function renderSurvivalStatus() {
+        healthValue.textContent = `${Math.ceil(player.health)}/20`;
+        hungerValue.textContent = `${Math.ceil(player.hunger)}/20`;
+        equippedItemLabel.textContent = equippedItem
+          ? readableName(equippedItem)
+          : 'Bare hands';
+        for (const [container, value, kind] of [
+          [healthIcons, player.health, 'health'],
+          [hungerIcons, player.hunger, 'hunger'],
+        ]) {
+          container.replaceChildren();
+          for (let iconIndex = 0; iconIndex < 10; iconIndex += 1) {
+            const image = document.createElement('img');
+            const full = value >= (iconIndex + 1) * 2;
+            image.src = `./assets/textures/ui/${kind}_${full ? 'full' : 'empty'}.png`;
+            image.alt = '';
+            image.addEventListener('error', () => image.remove(), { once: true });
+            container.append(image);
+          }
+        }
+
+        const dayLength = 180;
+        const day = Math.floor(survivalSeconds / dayLength) + 1;
+        const daytime = survivalSeconds % dayLength < dayLength * (2 / 3);
+        worldClock.textContent = `Day ${day} · ${daytime ? 'Daytime' : 'Night'}`;
+      }
+
+      function renderWorld() {
+        worldGrid.replaceChildren();
+        const startX = Math.max(
+          0,
+          Math.min(WORLD_SIZE - VIEW_WIDTH, player.x - Math.floor(VIEW_WIDTH / 2)),
+        );
+        const startZ = Math.max(
+          0,
+          Math.min(WORLD_SIZE - VIEW_HEIGHT, player.z - Math.floor(VIEW_HEIGHT / 2)),
+        );
+        const visibleMobs = new Map(
+          mobs.map((mob) => [worldKey(mob.x, mob.z), mob]),
+        );
+
+        for (let viewZ = 0; viewZ < VIEW_HEIGHT; viewZ += 1) {
+          for (let viewX = 0; viewX < VIEW_WIDTH; viewX += 1) {
+            const x = startX + viewX;
+            const z = startZ + viewZ;
+            const cell = document.createElement('button');
+            cell.className = 'world-cell';
+            cell.type = 'button';
+            cell.tabIndex = -1;
+            cell.dataset.x = String(x);
+            cell.dataset.z = String(z);
+            const ground = terrain[worldIndex(x, z)];
+            cell.dataset.ground = ground;
+
+            const key = worldKey(x, z);
+            const blockId = worldBlocks.get(key);
+            const itemId = groundItems.get(key);
+            const mob = visibleMobs.get(key);
+            const isPlayer = player.x === x && player.z === z;
+            const labels = [`${ground} at ${x}, ${z}`];
+
+            if (blockId) {
+              const image = document.createElement('img');
+              image.className = 'world-block';
+              image.src = `./assets/textures/blocks/${BLOCK_TEXTURES[blockId]}.png`;
+              image.alt = '';
+              image.addEventListener('error', () => image.remove(), { once: true });
+              cell.append(image);
+              labels.push(readableName(blockId));
+            }
+            if (itemId) {
+              const item = document.createElement('img');
+              item.className = 'world-item';
+              item.src = `./assets/textures/items/${itemTexture(itemId)}.png`;
+              item.alt = '';
+              item.addEventListener('error', () => item.remove(), { once: true });
+              cell.append(item);
+              labels.push(`${readableName(itemId)} pickup`);
+            }
+            if (mob) {
+              const token = document.createElement('span');
+              token.className = `world-token ${mob.id}`;
+              const image = document.createElement('img');
+              image.src = `./assets/textures/mobs/${mob.id}.png`;
+              image.alt = '';
+              image.addEventListener('error', () => image.remove(), { once: true });
+              token.append(image);
+              cell.append(token);
+              labels.push(`${mob.name}, ${mob.health} health`);
+            }
+            if (isPlayer) {
+              const token = document.createElement('span');
+              token.className = 'world-token player';
+              token.textContent = 'P';
+              cell.append(token);
+              labels.push('Player');
+            }
+
+            cell.setAttribute('aria-label', labels.join(', '));
+            cell.addEventListener('click', () => handleWorldClick(x, z));
+            cell.addEventListener('dblclick', (event) => {
+              event.preventDefault();
+              handleWorldDoubleClick(x, z);
+            });
+            worldGrid.append(cell);
+          }
+        }
+
+        playerPosition.textContent = `${player.x}, ${player.z} / ${WORLD_SIZE}`;
+      }
+
+      function renderHotbar() {
+        hotbar.replaceChildren();
+        const availableBlocks = Object.entries(inventory)
+          .filter(
+            ([itemId, count]) => PLACEABLE_BLOCKS.has(itemId) && count > 0,
+          )
+          .sort(([left], [right]) => left.localeCompare(right));
+
+        if (!availableBlocks.some(([itemId]) => itemId === selectedBlock)) {
+          selectedBlock = availableBlocks[0]?.[0] ?? null;
+        }
+        if (availableBlocks.length === 0) {
+          const empty = document.createElement('span');
+          empty.className = 'inventory-empty';
+          empty.textContent = 'No blocks available';
+          hotbar.append(empty);
+          return;
+        }
+
+        for (const [itemId, count] of availableBlocks) {
+          const button = document.createElement('button');
+          button.className = 'hotbar-item';
+          button.type = 'button';
+          button.setAttribute('aria-pressed', String(itemId === selectedBlock));
+          const name = document.createElement('span');
+          name.textContent = readableName(itemId);
+          const amount = document.createElement('span');
+          amount.className = 'hotbar-count';
+          amount.textContent = `× ${count}`;
+          button.append(name, amount);
+          button.addEventListener('click', () => {
+            selectedBlock = itemId;
+            renderHotbar();
+            setStatus(`${readableName(itemId)} selected. Double-click empty ground to place it.`);
+          });
+          hotbar.append(button);
+        }
+      }
+
+      function setStatus(message, isError = false) {
+        statusElement.textContent = message;
+        if (isError) {
+          statusElement.dataset.error = 'true';
+        } else {
+          delete statusElement.dataset.error;
+        }
+      }
+
+      function attackDamage(itemId) {
+        if (itemId === 'rock') {
+          return 4;
+        }
+        if (itemId?.endsWith('_sword')) {
+          const tier = itemId.split('_')[0];
+          return { wooden: 4, stone: 5, copper: 6, iron: 7, ruby: 9, diamond: 10 }[tier] ?? 2;
+        }
+        if (itemId?.endsWith('_axe')) {
+          const tier = itemId.split('_')[0];
+          return { wooden: 3, stone: 4, copper: 5, iron: 6, ruby: 8, diamond: 9 }[tier] ?? 2;
+        }
+        if (itemId === 'wooden_bow' || itemId === 'wooden_crossbow') {
+          return 4;
+        }
+        if (itemId?.endsWith('_flintlock') || itemId?.endsWith('_musket')) {
+          return itemId.startsWith('copper_') ? 7 : 5;
+        }
+        return 1;
+      }
+
+      function itemRange(itemId) {
+        if (
+          itemId === 'wooden_bow' ||
+          itemId === 'wooden_crossbow' ||
+          itemId?.endsWith('_flintlock') ||
+          itemId?.endsWith('_musket')
+        ) {
+          return 6;
+        }
+        return 1.5;
+      }
+
+      function consumeDurability(itemId) {
+        const maximum = MAX_DURABILITY[itemId];
+        if (!maximum) {
+          return true;
+        }
+        const current = durability[itemId] ?? maximum;
+        if (current <= 0) {
+          setStatus(`${readableName(itemId)} is broken.`, true);
+          return false;
+        }
+        const remaining = current - 1;
+        durability[itemId] = remaining;
+        if (remaining === 0) {
+          inventory[itemId] = Math.max(0, (inventory[itemId] ?? 0) - 1);
+          delete durability[itemId];
+          if (equippedItem === itemId) {
+            equippedItem = inventory.rock > 0 ? 'rock' : null;
+          }
+          setStatus(`${readableName(itemId)} broke.`);
+        }
+        return true;
+      }
+
+      function attackAt(x, z) {
+        const mobIndex = mobs.findIndex(
+          (mob) => mob.x === x && mob.z === z,
+        );
+        if (mobIndex < 0) {
+          setStatus('No creature there to attack.');
+          return;
+        }
+
+        const target = mobs[mobIndex];
+        const distance = Math.hypot(player.x - x, player.z - z);
+        if (distance > itemRange(equippedItem)) {
+          setStatus(`Move closer to the ${target.name.toLowerCase()} to attack it.`);
+          return;
+        }
+
+        const ammo = equippedItem === 'wooden_bow' || equippedItem === 'wooden_crossbow'
+          ? 'wooden_arrow'
+          : equippedItem?.endsWith('_flintlock') || equippedItem?.endsWith('_musket')
+            ? 'stone_rock'
+            : null;
+        if (ammo && (inventory[ammo] ?? 0) < 1) {
+          setStatus(`You need ${readableName(ammo)} to use ${readableName(equippedItem)}.`, true);
+          return;
+        }
+
+        const damage = attackDamage(equippedItem);
+        target.health -= damage;
+        consumeDurability(equippedItem);
+        if (ammo) {
+          inventory[ammo] -= 1;
+        }
+        if (MOB_CONFIG[target.id].passive) {
+          target.mode = 'fleeing';
+          target.fleeRemaining = 2.5;
+          target.fleeFrom = { x: player.x, z: player.z };
+        }
+        if (target.health <= 0) {
+          mobs.splice(mobIndex, 1);
+          const drop = {
+            cow: 'raw_beef',
+            pig: 'raw_porkchop',
+            duck: 'raw_duck',
+          }[target.id] ?? 'rock';
+          groundItems.set(worldKey(x, z), drop);
+          setStatus(`${target.name} defeated.`);
+        } else {
+          setStatus(`${target.name} hit for ${damage}. ${target.health} health left.`);
+        }
+        render();
+        renderWorld();
+      }
+
+      function handleWorldClick(x, z) {
+        if (pendingWorldClick) {
+          clearTimeout(pendingWorldClick.timer);
+          if (pendingWorldClick.x !== x || pendingWorldClick.z !== z) {
+            attackAt(pendingWorldClick.x, pendingWorldClick.z);
+          }
+        }
+        pendingWorldClick = {
+          x,
+          z,
+          timer: setTimeout(() => {
+            attackAt(x, z);
+            pendingWorldClick = null;
+          }, 260),
+        };
+      }
+
+      function canMineBlock(blockId) {
+        const requiresPickaxe = blockId === 'stone' || blockId.endsWith('_ore');
+        if (!requiresPickaxe) {
+          return true;
+        }
+        if (equippedItem === 'rock') {
+          return blockId.endsWith('_ore');
+        }
+
+        const tier = equippedItem?.replace('_pickaxe', '');
+        const tierLevel = {
+          wooden: 0,
+          stone: 1,
+          copper: 1,
+          iron: 2,
+          ruby: 2,
+          diamond: 3,
+        }[tier];
+        if (tierLevel === undefined) {
+          return false;
+        }
+        const requiredLevel = blockId === 'diamond_ore'
+          ? 2
+          : blockId === 'iron_ore' || blockId === 'ruby_ore'
+            ? 1
+            : 0;
+        return tierLevel >= requiredLevel;
+      }
+
+      function collectGroundItem(x, z) {
+        const key = worldKey(x, z);
+        const itemId = groundItems.get(key);
+        if (!itemId) {
+          return false;
+        }
+        groundItems.delete(key);
+        inventory[itemId] = (inventory[itemId] ?? 0) + 1;
+        if (itemId === 'rock') {
+          durability.rock ??= MAX_DURABILITY.rock;
+        }
+        setStatus(`${readableName(itemId)} collected.`);
+        return true;
+      }
+
+      function handleWorldDoubleClick(x, z) {
+        if (pendingWorldClick) {
+          clearTimeout(pendingWorldClick.timer);
+          pendingWorldClick = null;
+        }
+        if (Math.abs(player.x - x) + Math.abs(player.z - z) > 4) {
+          setStatus('That block is out of reach. Move closer.', true);
+          return;
+        }
+        if (player.x === x && player.z === z) {
+          setStatus('You cannot place a block where you are standing.', true);
+          return;
+        }
+        if (mobs.some((mob) => mob.x === x && mob.z === z)) {
+          setStatus('A creature is there. Click it once to attack.', true);
+          return;
+        }
+        if (collectGroundItem(x, z)) {
+          render();
+          renderWorld();
+          return;
+        }
+
+        const key = worldKey(x, z);
+        const existingBlock = worldBlocks.get(key);
+        if (existingBlock) {
+          if (!canMineBlock(existingBlock)) {
+            setStatus('You need a pickaxe or your rock tool to mine that block.', true);
+            return;
+          }
+          if (
+            (existingBlock.endsWith('_ore') || existingBlock === 'stone') &&
+            !consumeDurability(equippedItem)
+          ) {
+            render();
+            return;
+          }
+          worldBlocks.delete(key);
+          const drop = existingBlock === 'oak_leaves' && randomWorld() > 0.8
+            ? 'apple'
+            : existingBlock;
+          inventory[drop] = (inventory[drop] ?? 0) + 1;
+          setStatus(`${readableName(existingBlock)} broken and added to your inventory.`);
+        } else {
+          const index = worldIndex(x, z);
+          const groundBlock = terrain[index];
+          if (groundBlock !== 'air') {
+            if (!canMineBlock(groundBlock)) {
+              setStatus(
+                groundBlock.endsWith('_ore')
+                  ? 'You need a pickaxe of the right tier or your rock tool.'
+                  : 'You need a pickaxe to mine stone.',
+                true,
+              );
+              return;
+            }
+            if (
+              (groundBlock.endsWith('_ore') || groundBlock === 'stone') &&
+              !consumeDurability(equippedItem)
+            ) {
+              return;
+            }
+            terrain[index] = 'air';
+            const drop = groundBlock === 'grass' ? 'dirt' : groundBlock;
+            inventory[drop] = (inventory[drop] ?? 0) + 1;
+            if (groundBlock === 'stone') {
+              inventory.stone_rock = (inventory.stone_rock ?? 0) + 1;
+            }
+            setStatus(`${readableName(groundBlock)} mined.`);
+          } else if (selectedBlock && (inventory[selectedBlock] ?? 0) > 0) {
+            worldBlocks.set(key, selectedBlock);
+            inventory[selectedBlock] -= 1;
+            terrain[index] = 'air';
+            setStatus(`${readableName(selectedBlock)} placed.`);
+          } else {
+            setStatus('Select a block in your hotbar before placing it.', true);
+            return;
+          }
+        }
+        render();
+        renderWorld();
+      }
+
+      function movePlayer(dx, dz) {
+        const nextX = player.x + dx;
+        const nextZ = player.z + dz;
+        if (
+          nextX < 0 ||
+          nextX >= WORLD_SIZE ||
+          nextZ < 0 ||
+          nextZ >= WORLD_SIZE
+        ) {
+          setStatus('You are at the edge of the 256 × 256 world.');
+          return;
+        }
+        if (worldBlocks.has(worldKey(nextX, nextZ))) {
+          setStatus('A block is in the way. Double-click it to mine it.');
+          return;
+        }
+        if (mobs.some((mob) => mob.x === nextX && mob.z === nextZ)) {
+          setStatus('A creature is in the way. Click it to attack.');
+          return;
+        }
+        player.x = nextX;
+        player.z = nextZ;
+        hungerProgress += 0.05;
+        if (groundItems.has(worldKey(nextX, nextZ))) {
+          collectGroundItem(nextX, nextZ);
+          render();
+        }
+        renderWorld();
+      }
+
+      function canMobMoveTo(mob, x, z) {
+        return (
+          x > 0 &&
+          x < WORLD_SIZE - 1 &&
+          z > 0 &&
+          z < WORLD_SIZE - 1 &&
+          terrain[worldIndex(x, z)] !== 'air' &&
+          !worldBlocks.has(worldKey(x, z)) &&
+          !(player.x === x && player.z === z) &&
+          !mobs.some((other) => other !== mob && other.x === x && other.z === z)
+        );
+      }
+
+      function moveMob(mob, fleeing = false) {
+        const options = [
+          [mob.x + 1, mob.z],
+          [mob.x - 1, mob.z],
+          [mob.x, mob.z + 1],
+          [mob.x, mob.z - 1],
+        ].filter(([x, z]) => canMobMoveTo(mob, x, z));
+        options.sort(([leftX, leftZ], [rightX, rightZ]) => {
+          const leftDistance = Math.hypot(player.x - leftX, player.z - leftZ);
+          const rightDistance = Math.hypot(player.x - rightX, player.z - rightZ);
+          return fleeing
+            ? rightDistance - leftDistance
+            : leftDistance - rightDistance;
+        });
+        if (options.length > 0) {
+          [mob.x, mob.z] = options[0];
+          return true;
+        }
+        return false;
+      }
+
+      function updateMobs(deltaSeconds) {
+        let changed = false;
+        for (const mob of mobs) {
+          const config = MOB_CONFIG[mob.id];
+          mob.attackCooldown = Math.max(0, mob.attackCooldown - deltaSeconds);
+          mob.moveTimer += deltaSeconds;
+          const distance = Math.hypot(player.x - mob.x, player.z - mob.z);
+
+          if (config.passive) {
+            mob.fleeRemaining = Math.max(0, mob.fleeRemaining - deltaSeconds);
+            if (mob.moveTimer >= 1 / config.speed) {
+              mob.moveTimer = 0;
+              if (mob.fleeRemaining > 0) {
+                changed = moveMob(mob, true) || changed;
+              } else if (randomWorld() > 0.65) {
+                changed = moveMob(mob) || changed;
+              }
+            }
+            continue;
+          }
+
+          const night = survivalSeconds % 180 >= 120;
+          const sightRange = config.sight * (night ? 1 : 0.75);
+          if (distance > sightRange) {
+            mob.mode = 'idle';
+            continue;
+          }
+          if (distance <= config.range) {
+            mob.mode = 'attacking';
+            if (mob.attackCooldown === 0) {
+              const shielded =
+                equippedItem === 'shield' || equippedItem === 'ruby_shield';
+              const damage = shielded ? config.damage / 2 : config.damage;
+              player.health = Math.max(0, player.health - damage);
+              if (shielded) {
+                consumeDurability(equippedItem);
+              }
+              mob.attackCooldown = config.cooldown;
+              setStatus(`${mob.name} hit you for ${damage} damage.`);
+              if (player.health === 0) {
+                respawnPlayer();
+              }
+            }
+            continue;
+          }
+          mob.mode = 'chasing';
+          if (mob.moveTimer >= Math.max(0.25, 1 / config.speed)) {
+            mob.moveTimer = 0;
+            changed = moveMob(mob) || changed;
+          }
+        }
+        return changed;
+      }
+
+      function respawnPlayer() {
+        for (const [itemId, count] of Object.entries(inventory)) {
+          inventory[itemId] = Math.floor(count / 2);
+        }
+        player.x = 128;
+        player.z = 128;
+        player.health = 12;
+        player.hunger = 12;
+        setStatus('You were defeated. You respawned at home and lost half your items.', true);
+        render();
+        renderWorld();
+      }
+
+      function updateSurvival(deltaSeconds) {
+        survivalSeconds += deltaSeconds;
+        hungerProgress += deltaSeconds;
+        recoveryProgress += deltaSeconds;
+        mobProgress += deltaSeconds;
+        hudProgress += deltaSeconds;
+
+        if (hungerProgress >= 40) {
+          hungerProgress %= 40;
+          player.hunger = Math.max(0, player.hunger - 1);
+        }
+        if (player.hunger === 0 && recoveryProgress >= 4) {
+          recoveryProgress %= 4;
+          player.health = Math.max(0, player.health - 1);
+        } else if (
+          player.hunger >= 18 &&
+          player.health < 20 &&
+          recoveryProgress >= 8
+        ) {
+          recoveryProgress %= 8;
+          player.health = Math.min(20, player.health + 1);
+          player.hunger = Math.max(0, player.hunger - 1);
+        }
+
+        if (player.health === 0) {
+          respawnPlayer();
+        }
+        if (mobProgress >= 0.25) {
+          const delta = mobProgress;
+          mobProgress = 0;
+          if (updateMobs(delta)) {
+            renderWorld();
+          }
+        }
+        if (hudProgress >= 0.5) {
+          hudProgress = 0;
+          renderSurvivalStatus();
+        }
+      }
+
+      function gameLoop(now) {
+        const deltaSeconds = Math.min(Math.max(0, (now - tickTime) / 1000), 0.25);
+        tickTime = now;
+        if (deltaSeconds > 0) {
+          updateSurvival(deltaSeconds);
+        }
+        requestAnimationFrame(gameLoop);
+      }
+
+      function openPanel(mode) {
+        gameOverlay.hidden = false;
+        gamePanels.classList.remove('mode-crafting', 'mode-inventory');
+        gamePanels.classList.add(`mode-${mode}`);
+        overlayTitle.textContent = mode === 'crafting' ? 'Crafting' : 'Inventory';
+      }
+
+      function closePanel() {
+        gameOverlay.hidden = true;
+      }
+
+      function recipeIconPath(recipe) {
+        const blockItems = new Set([
+          'wooden_planks',
+          'stone_bricks',
+          'sandstone',
+          'smooth_iron_block',
+          'wooden_door',
+          'iron_door',
+        ]);
+        const directory = blockItems.has(recipe.output.id) ? 'blocks' : 'items';
+        const image = document.createElement('img');
+        image.src = `./assets/textures/${directory}/${recipe.output.id}.png`;
+        image.alt = '';
+        image.addEventListener('error', () => image.remove(), { once: true });
+        return image;
+      }
+
+      function canMake(recipe) {
+        return recipeRequirements(recipe).some((requirements) =>
+          Object.entries(requirements).every(
+            ([itemId, count]) => (inventory[itemId] ?? 0) >= count,
+          ),
+        );
+      }
+
+      function recipeRequirements(recipe) {
+        if (!recipe.fuel) {
+          return [recipe.ingredients];
+        }
+        return recipe.fuel.map((fuelOption) => {
+          const requirements = { ...recipe.ingredients };
+          for (const [itemId, count] of Object.entries(fuelOption)) {
+            requirements[itemId] = (requirements[itemId] ?? 0) + count;
+          }
+          return requirements;
+        });
+      }
+
+      function craftRecipe(recipe) {
+        const requirements = recipeRequirements(recipe).find((option) =>
+          Object.entries(option).every(
+            ([itemId, count]) => (inventory[itemId] ?? 0) >= count,
+          ),
+        );
+        if (!requirements) {
+          return { crafted: false };
+        }
+
+        const nextInventory = { ...inventory };
+        for (const [itemId, count] of Object.entries(requirements)) {
+          nextInventory[itemId] -= count;
+        }
+        nextInventory[recipe.output.id] =
+          (nextInventory[recipe.output.id] ?? 0) + recipe.output.count;
+        if (MAX_DURABILITY[recipe.output.id]) {
+          durability[recipe.output.id] ??= MAX_DURABILITY[recipe.output.id];
+        }
+        return {
+          crafted: true,
+          output: recipe.output,
+          inventory: nextInventory,
+        };
+      }
+
+      function renderTabs() {
+        tabsElement.replaceChildren();
+        for (const tab of CRAFTING_TABS) {
+          const button = document.createElement('button');
+          button.className = 'tab';
+          button.type = 'button';
+          button.id = `tab-${tab.id}`;
+          button.setAttribute('role', 'tab');
+          button.setAttribute('aria-selected', String(tab.id === activeCategory));
+          button.setAttribute('aria-controls', 'recipe-grid');
+          button.textContent = tab.label;
+          button.addEventListener('click', () => {
+            activeCategory = tab.id;
+            statusElement.textContent = '';
+            render();
+          });
+          tabsElement.append(button);
+        }
+      }
+
+      function eatFood(itemId) {
+        const hungerRestored = FOOD_HUNGER[itemId];
+        if (!hungerRestored || (inventory[itemId] ?? 0) < 1) {
+          return;
+        }
+        inventory[itemId] -= 1;
+        player.hunger = Math.min(20, player.hunger + hungerRestored);
+        setStatus(`${readableName(itemId)} eaten. Hunger restored.`);
+        render();
+      }
+
+      function equipItem(itemId) {
+        if (!MAX_DURABILITY[itemId] || (inventory[itemId] ?? 0) < 1) {
+          return;
+        }
+        equippedItem = itemId;
+        durability[itemId] ??= MAX_DURABILITY[itemId];
+        setStatus(`${readableName(itemId)} equipped.`);
+        render();
+      }
+
+      function renderInventory() {
+        inventoryList.replaceChildren();
+        const items = Object.entries(inventory)
+          .filter(([, count]) => count > 0)
+          .sort(([left], [right]) => left.localeCompare(right));
+        const total = items.reduce((sum, [, count]) => sum + count, 0);
+        itemTotal.textContent = `${total} items`;
+
+        if (items.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'inventory-empty';
+          empty.textContent = 'Your inventory is empty.';
+          inventoryList.append(empty);
+          return;
+        }
+
+        for (const [itemId, count] of items) {
+          const row = document.createElement('div');
+          row.className = 'inventory-item';
+          const icon = document.createElement('img');
+          icon.className = 'inventory-icon';
+          icon.src = itemImageSource(itemId);
+          icon.alt = '';
+          icon.addEventListener('error', () => icon.remove(), { once: true });
+          const name = document.createElement('span');
+          name.textContent = readableName(itemId);
+          const amount = document.createElement('span');
+          amount.className = 'inventory-count';
+          const uses = durability[itemId];
+          amount.textContent = uses === undefined
+            ? `× ${count}`
+            : `× ${count} · ${uses}/${MAX_DURABILITY[itemId]}`;
+          row.append(icon, name, amount);
+
+          const action = document.createElement('button');
+          action.className = 'inventory-action';
+          action.type = 'button';
+          if (Object.hasOwn(FOOD_HUNGER, itemId)) {
+            action.textContent = 'Eat';
+            action.addEventListener('click', () => eatFood(itemId));
+          } else if (MAX_DURABILITY[itemId]) {
+            action.textContent = equippedItem === itemId ? 'Equipped' : 'Equip';
+            action.disabled = equippedItem === itemId;
+            action.addEventListener('click', () => equipItem(itemId));
+          } else {
+            action.hidden = true;
+          }
+          row.append(action);
+          inventoryList.append(row);
+        }
+      }
+
+      function renderRecipes() {
+        recipeGrid.replaceChildren();
+        const recipes = getRecipes(activeCategory);
+        if (recipes.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'empty-state';
+          empty.textContent = 'No recipes in this category yet.';
+          recipeGrid.append(empty);
+          return;
+        }
+
+        for (const recipe of recipes) {
+          const card = document.createElement('article');
+          card.className = 'recipe-card';
+          const heading = document.createElement('div');
+          heading.className = 'recipe-heading';
+          const icon = document.createElement('div');
+          icon.className = 'recipe-icon';
+          icon.textContent = recipe.output.id.slice(0, 2).toUpperCase();
+          icon.append(recipeIconPath(recipe));
+          const title = document.createElement('div');
+          const name = document.createElement('h3');
+          name.textContent = readableName(recipe.output.id);
+          const yieldText = document.createElement('p');
+          yieldText.textContent = `Makes ${recipe.output.count}`;
+          title.append(name, yieldText);
+          heading.append(icon, title);
+
+          const costs = Object.entries(recipe.ingredients).map(
+            ([itemId, count]) => `${count} ${readableName(itemId)}`,
+          );
+          if (recipe.fuel) {
+            const fuelOptions = recipe.fuel.map((fuelOption) =>
+              Object.entries(fuelOption)
+                .map(([itemId, count]) => `${count} ${readableName(itemId)}`)
+                .join(' + '),
+            );
+            costs.push(`Fuel: ${fuelOptions.join(' or ')}`);
+          }
+          const cost = document.createElement('p');
+          cost.className = 'recipe-cost';
+          cost.textContent = `Requires ${costs.join(', ')}`;
+
+          const button = document.createElement('button');
+          button.className = 'craft-button';
+          button.type = 'button';
+          button.disabled = !canMake(recipe);
+          button.textContent =
+            recipe.category === 'smelting' ? 'Smelt' : 'Craft';
+          button.addEventListener('click', () => {
+            const result = craftRecipe(recipe);
+            if (!result.crafted) {
+              statusElement.dataset.error = 'true';
+              statusElement.textContent =
+                'Not enough materials or fuel for that recipe.';
+              return;
+            }
+            inventory = result.inventory;
+            delete statusElement.dataset.error;
+            statusElement.textContent =
+              `${readableName(result.output.id)} crafted × ${result.output.count}.`;
+            render();
+          });
+
+          card.append(heading, cost, button);
+          recipeGrid.append(card);
+        }
+      }
+
+      function render() {
+        renderTabs();
+        renderInventory();
+        renderHotbar();
+        renderRecipes();
+        renderSurvivalStatus();
+      }
+
+      document.querySelector('#close-panel').addEventListener('click', closePanel);
+      gameOverlay.addEventListener('click', (event) => {
+        if (event.target === gameOverlay) {
+          closePanel();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const key = event.key.toLowerCase();
+        if (key === 'escape') {
+          closePanel();
+          return;
+        }
+        if (key === 'e' || key === 'i') {
+          event.preventDefault();
+          const mode = key === 'e' ? 'crafting' : 'inventory';
+          if (
+            !gameOverlay.hidden &&
+            gamePanels.classList.contains(`mode-${mode}`)
+          ) {
+            closePanel();
+          } else {
+            openPanel(mode);
+          }
+          return;
+        }
+        if (!gameOverlay.hidden) {
+          return;
+        }
+
+        const movement = {
+          w: [0, -1],
+          a: [-1, 0],
+          s: [0, 1],
+          d: [1, 0],
+        }[key];
+        if (movement) {
+          event.preventDefault();
+          movePlayer(...movement);
+        }
+      });
+
+      render();
+      renderWorld();
+      requestAnimationFrame(gameLoop);
+    </script>
+  </body>
+</html>
